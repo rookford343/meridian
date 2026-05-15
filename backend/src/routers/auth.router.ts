@@ -46,6 +46,28 @@ router.get('/me', authMiddleware, (c) => {
   return c.json({ id: 1, setup_complete: true })
 })
 
+router.put('/passphrase', authMiddleware, async (c) => {
+  const user = db.query('SELECT passphrase_hash FROM app_user WHERE id = 1').get() as
+    | { passphrase_hash: string }
+    | null
+  if (!user) return c.json({ error: 'Not configured' }, 404)
+
+  const body = await c.req.json<{ current_passphrase?: string; new_passphrase?: string }>()
+  if (!body.current_passphrase || !body.new_passphrase) {
+    return c.json({ error: 'Both passphrases required' }, 400)
+  }
+  if (body.new_passphrase.length < 8) {
+    return c.json({ error: 'New passphrase must be at least 8 characters' }, 400)
+  }
+
+  const valid = await verifyPassphrase(body.current_passphrase, user.passphrase_hash)
+  if (!valid) return c.json({ error: 'Current passphrase is incorrect' }, 401)
+
+  const newHash = await hashPassphrase(body.new_passphrase)
+  db.run('UPDATE app_user SET passphrase_hash = ? WHERE id = 1', [newHash])
+  return c.json({ ok: true })
+})
+
 router.post('/logout', authMiddleware, (c) => {
   const authHeader = c.req.header('Authorization') ?? ''
   const token = authHeader.slice('Bearer '.length)

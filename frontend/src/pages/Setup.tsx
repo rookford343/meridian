@@ -121,7 +121,7 @@ export default function Setup() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   autoFocus
-                  placeholder="Dan Ford"
+                  placeholder="Alex Johnson"
                 />
               </div>
               <div>
@@ -132,7 +132,7 @@ export default function Setup() {
                   className="input"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Deputy CISO"
+                  placeholder="Director of Security"
                 />
               </div>
               <div>
@@ -143,7 +143,7 @@ export default function Setup() {
                   className="input"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  placeholder="Carnegie Mellon University"
+                  placeholder="Acme Corp"
                 />
               </div>
               <div>

@@ -2,6 +2,61 @@ import { useState, useEffect } from 'react'
 import { api, ApiError } from '../api/client.js'
 import type { Profile } from '../api/client.js'
 
+function PassphraseSection() {
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+    if (next.length < 8) { setError('New passphrase must be at least 8 characters.'); return }
+    if (next !== confirm) { setError('New passphrases do not match.'); return }
+    setSaving(true)
+    try {
+      await api.auth.changePassphrase(current, next)
+      setCurrent(''); setNext(''); setConfirm('')
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 4000)
+    } catch (e) {
+      setError((e as ApiError).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="card space-y-4 mt-4">
+      <div>
+        <h2 className="font-semibold text-base">Security</h2>
+        <p className="text-sm text-gray-500 mt-0.5">Change the passphrase used to access Meridian.</p>
+      </div>
+      <form onSubmit={handleSave} className="space-y-3">
+        <div>
+          <label className="label">Current passphrase</label>
+          <input className="input" type="password" value={current} onChange={e => setCurrent(e.target.value)} required autoComplete="current-password" />
+        </div>
+        <div>
+          <label className="label">New passphrase</label>
+          <input className="input" type="password" value={next} onChange={e => setNext(e.target.value)} minLength={8} required autoComplete="new-password" />
+        </div>
+        <div>
+          <label className="label">Confirm new passphrase</label>
+          <input className="input" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" />
+        </div>
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {success && <p className="text-sm text-green-600 dark:text-green-400">Passphrase updated.</p>}
+        <button type="submit" disabled={saving || !current || !next || !confirm} className="btn-primary">
+          {saving ? 'Updating…' : 'Update Passphrase'}
+        </button>
+      </form>
+    </div>
+  )
+}
+
 function ApiKeySection() {
   const [configured, setConfigured] = useState<boolean | null>(null)
   const [apiKey, setApiKey] = useState('')
@@ -164,7 +219,7 @@ export default function Settings() {
               <label className="label">Your Name</label>
               <input
                 className="input"
-                placeholder="Dan Ford"
+                placeholder="Alex Johnson"
                 value={form.display_name}
                 onChange={e => setForm(prev => ({ ...prev, display_name: e.target.value }))}
               />
@@ -250,6 +305,7 @@ export default function Settings() {
       </form>
 
       <ApiKeySection />
+      <PassphraseSection />
 
       {profile && (
         <div className="mt-4 text-xs text-gray-400">

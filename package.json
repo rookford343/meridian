@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "workspaces": ["backend", "frontend"],
   "scripts": {
-    "dev": "bun run --filter backend dev & bun run --filter frontend dev",
+    "dev": "bun run --filter meridian-backend dev & bun run --filter meridian-frontend dev",
     "build": "bun run --filter '*' build",
     "typecheck": "bun run --filter '*' typecheck",
-    "migrate": "bun run --filter backend migrate"
+    "migrate": "bun run --filter meridian-backend migrate"
   }
 }

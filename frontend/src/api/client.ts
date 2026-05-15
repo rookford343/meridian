@@ -248,6 +248,13 @@ export const api = {
       tokenStorage.clear()
       return result
     },
+
+    changePassphrase(current_passphrase: string, new_passphrase: string): Promise<{ ok: boolean }> {
+      return request('/api/auth/passphrase', {
+        method: 'PUT',
+        body: JSON.stringify({ current_passphrase, new_passphrase }),
+      })
+    },
   },
 
   profile: {
