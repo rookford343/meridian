@@ -6,6 +6,8 @@ import { authRouter } from './routers/auth.router.js'
 import { profileRouter } from './routers/profile.router.js'
 import { northStarRouter } from './routers/north-star.router.js'
 import { nonNegotiablesRouter } from './routers/non-negotiables.router.js'
+import { prioritiesRouter } from './routers/priorities.router.js'
+import { goalsRouter } from './routers/goals.router.js'
 
 const app = new Hono()
 
@@ -24,6 +26,8 @@ app.route('/auth', authRouter)
 app.route('/profile', profileRouter)
 app.route('/north-star', northStarRouter)
 app.route('/non-negotiables', nonNegotiablesRouter)
+app.route('/priorities', prioritiesRouter)
+app.route('/goals', goalsRouter)
 
 Bun.serve({
   port: config.port,

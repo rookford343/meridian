@@ -60,6 +60,36 @@ export type NorthStar = {
   updated_at: string
 }
 
+export type Priority = {
+  id: number | string
+  title: string
+  horizon: 'monthly' | 'quarterly' | 'annual'
+  period_label: string
+  status: 'on_track' | 'at_risk' | 'blocked' | 'complete'
+  boss_verified: number
+  boss_verified_at: string | null
+  boss_verified_note: string | null
+  sort_order: number
+  is_confidential?: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type Goal = {
+  id: number | string
+  category: 'work' | 'personal' | 'idp'
+  title: string
+  description: string | null
+  why: string | null
+  success_looks_like: string | null
+  target_date: string | null
+  status: 'active' | 'paused' | 'complete' | 'dropped'
+  linked_book_ids: number[]
+  is_confidential?: boolean
+  created_at: string
+  updated_at: string
+}
+
 export type NonNegotiable = {
   id: number
   title: string
@@ -131,6 +161,40 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(data),
       })
+    },
+  },
+
+  priorities: {
+    list(): Promise<Priority[]> {
+      return request('/api/priorities')
+    },
+    create(data: Omit<Priority, 'id' | 'boss_verified' | 'boss_verified_at' | 'boss_verified_note' | 'created_at' | 'updated_at'> & { is_confidential?: boolean }): Promise<Priority> {
+      return request('/api/priorities', { method: 'POST', body: JSON.stringify(data) })
+    },
+    update(id: number | string, data: Partial<Omit<Priority, 'id' | 'boss_verified' | 'boss_verified_at' | 'boss_verified_note' | 'created_at' | 'updated_at'>>): Promise<Priority> {
+      return request(`/api/priorities/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+    },
+    verifyBoss(id: number | string, note?: string): Promise<Priority> {
+      return request(`/api/priorities/${id}/verify-boss`, { method: 'PUT', body: JSON.stringify({ note }) })
+    },
+    delete(id: number | string): Promise<{ ok: boolean }> {
+      return request(`/api/priorities/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  goals: {
+    list(category?: Goal['category']): Promise<Goal[]> {
+      const qs = category ? `?category=${category}` : ''
+      return request(`/api/goals${qs}`)
+    },
+    create(data: Omit<Goal, 'id' | 'created_at' | 'updated_at'>): Promise<Goal> {
+      return request('/api/goals', { method: 'POST', body: JSON.stringify(data) })
+    },
+    update(id: number | string, data: Partial<Omit<Goal, 'id' | 'created_at' | 'updated_at'>>): Promise<Goal> {
+      return request(`/api/goals/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+    },
+    delete(id: number | string): Promise<{ ok: boolean }> {
+      return request(`/api/goals/${id}`, { method: 'DELETE' })
     },
   },
 
