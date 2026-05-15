@@ -74,6 +74,19 @@ export default function Layout() {
 
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#181b22] p-6">
+        {import.meta.env.VITE_DEMO_MODE === 'true' && (
+          <div className="mb-6 px-4 py-2.5 rounded-lg bg-indigo-50 dark:bg-[#1a1e32] border border-indigo-200 dark:border-indigo-800 text-sm text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
+            <span><strong>Demo</strong> — exploring Alex Morgan's workspace. Changes reset on refresh.</span>
+            <a
+              href="https://github.com/rookford343/meridian"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-500 underline text-xs ml-4 flex-shrink-0"
+            >
+              Deploy your own →
+            </a>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

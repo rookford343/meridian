@@ -305,7 +305,7 @@ export default function Settings() {
       </form>
 
       <ApiKeySection />
-      <PassphraseSection />
+      {import.meta.env.VITE_DEMO_MODE !== 'true' && <PassphraseSection />}
 
       {profile && (
         <div className="mt-4 text-xs text-gray-400">

@@ -7,6 +7,8 @@ A local leadership clarity tool — your mission, priorities, and non-negotiable
 ![Stack](https://img.shields.io/badge/Stack-Hono_%2B_React_%2B_SQLite-61dafb?style=flat-square)
 ![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)
 
+**[→ Try the live demo](https://rookford343.github.io/meridian/)** — pre-loaded with a sample workspace. Passphrase: `demo`
+
 ---
 
 ## Key Features

@@ -57,6 +57,12 @@ export default function Login() {
             />
           </div>
 
+          {import.meta.env.VITE_DEMO_MODE === 'true' && (
+            <p className="text-sm bg-indigo-50 dark:bg-[#1a1e32] text-indigo-700 dark:text-indigo-300 px-3 py-2 rounded-lg">
+              Demo mode — passphrase: <strong>demo</strong>
+            </p>
+          )}
+
           {error && (
             <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
           )}

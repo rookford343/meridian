@@ -33,6 +33,7 @@ jobs:
         working-directory: frontend
         env:
           GITHUB_PAGES: true
+          VITE_DEMO_MODE: true
 
       - name: Copy 404.html for SPA routing
         run: cp frontend/dist/index.html frontend/dist/404.html
