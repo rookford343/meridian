@@ -198,6 +198,52 @@ export const api = {
     },
   },
 
+  settings: {
+    getApiKeyStatus(): Promise<{ configured: boolean }> {
+      return request('/api/settings/api-key')
+    },
+    saveApiKey(api_key: string): Promise<{ configured: boolean }> {
+      return request('/api/settings/api-key', { method: 'PUT', body: JSON.stringify({ api_key }) })
+    },
+    deleteApiKey(): Promise<{ configured: boolean }> {
+      return request('/api/settings/api-key', { method: 'DELETE' })
+    },
+  },
+
+  claude: {
+    generateMission(): Promise<{ mission_sentence: string }> {
+      return request('/api/claude/generate-mission', { method: 'POST', body: '{}' })
+    },
+    async streamMorningBrief(answers: { q1: string; q2: string; q3: string }, onChunk: (text: string) => void): Promise<void> {
+      const token = tokenStorage.get()
+      const res = await fetch('/api/claude/morning-brief', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(answers),
+      })
+      if (!res.ok) throw new ApiError(res.status, 'Morning brief failed')
+      const reader = res.body?.getReader()
+      if (!reader) return
+      const decoder = new TextDecoder()
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const lines = decoder.decode(value).split('\n').filter(l => l.startsWith('data: '))
+        for (const line of lines) {
+          const data = line.slice(6)
+          if (data === '[DONE]') return
+          try {
+            const parsed = JSON.parse(data) as { text: string }
+            onChunk(parsed.text)
+          } catch { /* skip malformed chunks */ }
+        }
+      }
+    },
+  },
+
   books: {
     list(): Promise<Book[]> {
       return request('/api/books')

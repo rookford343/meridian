@@ -10,6 +10,8 @@ import { prioritiesRouter } from './routers/priorities.router.js'
 import { goalsRouter } from './routers/goals.router.js'
 import { booksRouter } from './routers/books.router.js'
 import { insightsRouter } from './routers/insights.router.js'
+import { settingsRouter } from './routers/settings.router.js'
+import { claudeRouter } from './routers/claude.router.js'
 
 const app = new Hono()
 
@@ -32,6 +34,8 @@ app.route('/priorities', prioritiesRouter)
 app.route('/goals', goalsRouter)
 app.route('/books', booksRouter)
 app.route('/insights', insightsRouter)
+app.route('/settings', settingsRouter)
+app.route('/claude', claudeRouter)
 
 Bun.serve({
   port: config.port,

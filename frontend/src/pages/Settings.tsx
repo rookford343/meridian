@@ -2,6 +2,85 @@ import { useState, useEffect } from 'react'
 import { api, ApiError } from '../api/client.js'
 import type { Profile } from '../api/client.js'
 
+function ApiKeySection() {
+  const [configured, setConfigured] = useState<boolean | null>(null)
+  const [apiKey, setApiKey] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+
+  useEffect(() => {
+    api.settings.getApiKeyStatus().then(r => setConfigured(r.configured)).catch(() => setConfigured(false))
+  }, [])
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!apiKey.trim()) return
+    setSaving(true)
+    setError(null)
+    setSuccess(false)
+    try {
+      await api.settings.saveApiKey(apiKey.trim())
+      setConfigured(true)
+      setApiKey('')
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 4000)
+    } catch (e) {
+      setError((e as ApiError).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleRemove() {
+    await api.settings.deleteApiKey()
+    setConfigured(false)
+  }
+
+  return (
+    <div className="card space-y-4">
+      <div>
+        <h2 className="font-semibold text-base">Claude AI</h2>
+        <p className="text-sm text-gray-500 mt-0.5">
+          Enables mission generation, morning brief, and book recommendations.
+          Your key is encrypted at rest (AES-GCM). It never appears in the team view.
+        </p>
+      </div>
+
+      {configured === null ? (
+        <p className="text-sm text-gray-400">Checking…</p>
+      ) : configured ? (
+        <div className="flex items-center gap-4">
+          <span className="badge-green">API Key Configured</span>
+          <button onClick={handleRemove} className="text-sm text-red-500 hover:text-red-700">Remove</button>
+        </div>
+      ) : (
+        <form onSubmit={handleSave} className="space-y-3">
+          <div>
+            <label className="label">Anthropic API Key</label>
+            <input
+              className="input font-mono text-sm"
+              type="password"
+              placeholder="sk-ant-..."
+              value={apiKey}
+              onChange={e => setApiKey(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {success && <p className="text-sm text-green-600 dark:text-green-400">Key saved and verified.</p>}
+          <div className="flex items-center gap-3">
+            <button type="submit" disabled={saving || !apiKey.trim()} className="btn-primary">
+              {saving ? 'Validating…' : 'Save Key'}
+            </button>
+            <p className="text-xs text-gray-400">We validate the key with a test call before saving.</p>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}
+
 export default function Settings() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -169,6 +248,8 @@ export default function Settings() {
           </div>
         </div>
       </form>
+
+      <ApiKeySection />
 
       {profile && (
         <div className="mt-4 text-xs text-gray-400">

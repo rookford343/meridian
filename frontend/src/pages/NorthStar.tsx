@@ -15,6 +15,7 @@ export default function NorthStar() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [edit, setEdit] = useState<EditState>({ mission_sentence: '', top_priorities: ['', '', ''], theme_word: '' })
   const printRef = useRef<HTMLDivElement>(null)
@@ -39,6 +40,21 @@ export default function NorthStar() {
       theme_word: northStar.theme_word ?? '',
     })
     setEditing(true)
+  }
+
+  async function generateMission() {
+    setGenerating(true)
+    setError(null)
+    try {
+      const result = await api.claude.generateMission()
+      setEdit(prev => ({ ...prev, mission_sentence: result.mission_sentence }))
+    } catch (e) {
+      setError((e as ApiError).status === 402
+        ? 'Add a Claude API key in Settings to generate your mission.'
+        : (e as ApiError).message)
+    } finally {
+      setGenerating(false)
+    }
   }
 
   async function saveEdit() {
@@ -209,7 +225,17 @@ export default function NorthStar() {
               </div>
 
               <div>
-                <label className="label">My Mission</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="label !mb-0">My Mission</label>
+                  <button
+                    type="button"
+                    onClick={generateMission}
+                    disabled={generating}
+                    className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50"
+                  >
+                    {generating ? 'Generating…' : '✦ Generate with Claude'}
+                  </button>
+                </div>
                 <textarea
                   className="input resize-none"
                   rows={3}
