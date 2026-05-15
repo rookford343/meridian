@@ -17,6 +17,7 @@ import { distractionsRouter } from './routers/distractions.router.js'
 import { teamRouter, teamPublicRouter } from './routers/team.router.js'
 import { delegationRouter } from './routers/delegation.router.js'
 import { energyRouter } from './routers/energy.router.js'
+import { reviewRouter } from './routers/review.router.js'
 
 const app = new Hono()
 
@@ -47,6 +48,7 @@ app.route('/team', teamRouter)
 app.route('/shared', teamPublicRouter)
 app.route('/delegation', delegationRouter)
 app.route('/energy-windows', energyRouter)
+app.route('/review-periods', reviewRouter)
 
 Bun.serve({
   port: config.port,

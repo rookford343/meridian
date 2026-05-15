@@ -153,4 +153,149 @@ Keep each paragraph to 2–3 sentences. Total response should be under 200 words
   }
 }
 
+type BookRow = { id: number; title: string; author: string; status: string; my_notes: string | null }
+
+export async function generateReadingPlan(
+  context: ContextData,
+  books: BookRow[],
+  token: string
+): Promise<{ id: number; title: string; reason: string }[] | null> {
+  const client = await getClient(token)
+  if (!client) return null
+
+  const ctx = buildContext(context, token)
+  const wantBooks = books.filter(b => b.status === 'want')
+  if (wantBooks.length === 0) return []
+
+  const bookList = wantBooks.map((b, i) => `${i + 1}. "${b.title}" by ${b.author} (id: ${b.id})`).join('\n')
+  const prompt = `${ctx}
+
+Books I want to read (unranked):
+${bookList}
+
+Order these books by priority given my active goals, priorities, and leadership focus. Return ONLY a JSON array with no explanation, no markdown, no code fences. Each item: {"id": <number>, "title": "<string>", "reason": "<1 sentence why this book now>"}`
+
+  const message = await client.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 800,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: prompt }],
+  })
+
+  const text = message.content.find(b => b.type === 'text')?.text.trim() ?? ''
+  try {
+    return JSON.parse(text) as { id: number; title: string; reason: string }[]
+  } catch {
+    return null
+  }
+}
+
+export async function recommendBooks(
+  context: ContextData,
+  token: string
+): Promise<{ title: string; author: string; reason: string }[] | null> {
+  const client = await getClient(token)
+  if (!client) return null
+
+  const ctx = buildContext(context, token)
+  const prompt = `${ctx}
+
+Recommend 3–5 books that would directly help me with my current goals, priorities, and leadership challenges. Return ONLY a JSON array with no explanation, no markdown, no code fences. Each item: {"title": "<string>", "author": "<string>", "reason": "<2 sentences: what the book covers and why it fits my specific situation>"}`
+
+  const message = await client.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 800,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: prompt }],
+  })
+
+  const text = message.content.find(b => b.type === 'text')?.text.trim() ?? ''
+  try {
+    return JSON.parse(text) as { title: string; author: string; reason: string }[]
+  } catch {
+    return null
+  }
+}
+
+export async function generateCoachingQuestion(
+  context: ContextData,
+  distractionReport: { by_type: { type: string; total_minutes: number; count: number }[] },
+  token: string
+): Promise<string | null> {
+  const client = await getClient(token)
+  if (!client) return null
+
+  const ctx = buildContext(context, token)
+  const topDistraction = distractionReport.by_type[0]
+  const distractionContext = topDistraction
+    ? `This week's biggest time drain: ${topDistraction.type} (${topDistraction.total_minutes} minutes across ${topDistraction.count} interruptions).`
+    : 'No distraction data this week.'
+
+  const prompt = `${ctx}
+
+${distractionContext}
+
+Generate one pointed coaching question — a question that would make me stop and think hard about how I'm spending my time and whether I'm leading the way I say I want to lead. Not generic. Make it specific to my situation above. Return only the question — no preamble, no explanation.`
+
+  const message = await client.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 150,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: prompt }],
+  })
+
+  const text = message.content.find(b => b.type === 'text')
+  return text ? text.text.trim() : null
+}
+
+type ReviewScopeData = {
+  completedPriorities: Record<string, unknown>[]
+  activeGoals: Record<string, unknown>[]
+  completedGoals: Record<string, unknown>[]
+  delegationOutcomes: Record<string, unknown>[]
+  distractionReport: Record<string, unknown>
+  booksFinished: Record<string, unknown>[]
+  insightsResponded: Record<string, unknown>[]
+}
+
+export async function generateQuarterlyReview(
+  context: ContextData,
+  periodLabel: string,
+  scope: ReviewScopeData,
+  token: string
+): Promise<string | null> {
+  const client = await getClient(token)
+  if (!client) return null
+
+  const ctx = buildContext(context, token)
+  const scopeText = JSON.stringify(scope, null, 2)
+
+  const prompt = `${ctx}
+
+Review period: ${periodLabel}
+Scope data:
+${scopeText}
+
+Write a quarterly review narrative in structured Markdown. Sections:
+## Executive Summary (3–4 sentences: what defined this quarter, biggest win, biggest challenge)
+## Priority Outcomes (what was completed, what wasn't, why)
+## Goal Progress (status per goal, notable movement)
+## Team Impact (delegation outcomes, how the team grew)
+## Time Patterns (distraction analysis: where time actually went vs where it should have gone)
+## Leadership Growth (books finished, insights applied, how thinking evolved)
+## What Changed and Why (honest retrospective: what you'd do differently)
+
+Be direct. No filler. Name real things. This is for the leader's own reflection and their 1:1 with their boss.`
+
+  const message = await client.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 2000,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: prompt }],
+  })
+
+  const text = message.content.find(b => b.type === 'text')
+  return text ? text.text.trim() : null
+}
+
 export { getClient, buildContext }

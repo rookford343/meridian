@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth.middleware.js'
 import { db } from '../db.js'
-import { generateMissionSentence, streamMorningBrief } from '../services/claude.service.js'
+import { generateMissionSentence, streamMorningBrief, generateReadingPlan, recommendBooks, generateCoachingQuestion } from '../services/claude.service.js'
 
 type ProfileRow = Record<string, unknown>
 type NorthStarRow = { top_priorities: string; [key: string]: unknown }
@@ -65,6 +65,50 @@ router.post('/morning-brief', async (c) => {
       },
     })
   )
+})
+
+// Generate ordered reading plan
+router.post('/reading-plan', async (c) => {
+  const authHeader = c.req.header('Authorization') ?? ''
+  const token = authHeader.slice('Bearer '.length)
+  const ctx = loadContext(token)
+  const books = db.query('SELECT id, title, author, status, my_notes FROM book').all() as { id: number; title: string; author: string; status: string; my_notes: string | null }[]
+
+  const plan = await generateReadingPlan(ctx, books, token)
+  if (plan === null) return c.json({ error: 'Claude API key not configured' }, 402)
+
+  return c.json({ plan })
+})
+
+// Recommend books
+router.post('/recommend-books', async (c) => {
+  const authHeader = c.req.header('Authorization') ?? ''
+  const token = authHeader.slice('Bearer '.length)
+  const ctx = loadContext(token)
+
+  const recommendations = await recommendBooks(ctx, token)
+  if (!recommendations) return c.json({ error: 'Claude API key not configured' }, 402)
+
+  return c.json({ recommendations })
+})
+
+// Coaching question (weekly)
+router.post('/coaching-question', async (c) => {
+  const authHeader = c.req.header('Authorization') ?? ''
+  const token = authHeader.slice('Bearer '.length)
+  const ctx = loadContext(token)
+
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const distractionReport = {
+    by_type: db.query(
+      'SELECT type, SUM(estimated_minutes) as total_minutes, COUNT(*) as count FROM distraction_entry WHERE date >= ? GROUP BY type ORDER BY total_minutes DESC'
+    ).all(weekAgo) as { type: string; total_minutes: number; count: number }[],
+  }
+
+  const question = await generateCoachingQuestion(ctx, distractionReport, token)
+  if (!question) return c.json({ error: 'Claude API key not configured' }, 402)
+
+  return c.json({ question })
 })
 
 export { router as claudeRouter }

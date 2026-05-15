@@ -16,6 +16,7 @@ import Team from './pages/Team.js'
 import Delegation from './pages/Delegation.js'
 import Energy from './pages/Energy.js'
 import Shared from './pages/Shared.js'
+import Review from './pages/Review.js'
 
 
 function PrivateRoute() {
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="delegation" element={<Delegation />} />
             <Route path="energy" element={<Energy />} />
             <Route path="team" element={<Team />} />
+            <Route path="review" element={<Review />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Route>

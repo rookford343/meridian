@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Compass, Sun, Target, Flag, Heart, Book,
-  Lightbulb, Zap, Users, Battery, Share2, Settings, LogOut,
+  Lightbulb, Zap, Users, Battery, Share2, Settings, LogOut, ClipboardList,
 } from 'lucide-react'
 import { useAuth } from '../store/auth.js'
 import { api } from '../api/client.js'
@@ -18,6 +18,7 @@ const navItems = [
   { to: '/delegation', icon: Users, label: 'Delegation' },
   { to: '/energy', icon: Battery, label: 'Energy' },
   { to: '/team', icon: Share2, label: 'Team' },
+  { to: '/review', icon: ClipboardList, label: 'Quarterly Review' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 

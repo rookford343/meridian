@@ -148,35 +148,23 @@ Leadership frameworks drawn from: *Radical Candor* (Kim Scott), *Multipliers* (L
 
 ---
 
-## Roadmap
+## Changelog
 
-**v0.1.0** — Phase 0: Scaffold
-- Monorepo setup (Hono backend + React frontend)
-- Auth (passphrase + JWT)
-- SQLite migrations (all 16 tables)
-- Setup wizard
-- Login / logout
-- Health endpoint
+**v0.1.0** — Phase 0: Scaffold — Monorepo, auth (passphrase + JWT), SQLite migrations (16 tables), setup wizard
 
-**v0.2.0** — Phase 1: Core Anchor *(next)*
-- Profile setup wizard with full field set
-- North Star dashboard (anchor view, print/PDF, team share button)
-- Non-Negotiables CRUD
-- Sidebar navigation
+**v0.2.0** — Phase 1: Core Anchor — North Star dashboard (printable poster), Profile CRUD, Non-Negotiables CRUD, sidebar navigation
 
-**v0.3.0** — Phase 2: Priorities and Goals
+**v0.3.0** — Phase 2: Priorities and Goals — Priorities with boss-verify workflow, Goals with category tabs, confidential item session-store
 
-**v0.4.0** — Phase 3: Books and Leadership Insights
+**v0.4.0** — Phase 3: Books and Insights — Books kanban (want/reading/done), leadership insight daily rotation, reflection input
 
-**v0.5.0** — Phase 4: Claude Integration (morning brief, chat-to-data, mission generation)
+**v0.5.0** — Phase 4: Claude Integration — API key (encrypted storage, validation), mission generation, morning brief SSE streaming
 
-**v0.6.0** — Phase 5: Daily Workflow (morning check-in, distraction log)
+**v0.6.0** — Phase 5: Daily Workflow — Morning check-in (3-question form + Claude brief), distraction log + weekly bar chart report
 
-**v0.7.0** — Phase 6: Team, Delegation, Energy Windows
+**v0.7.0** — Phase 6: Team, Delegation, Energy — Share token CRUD, public read-only team view, delegation tracker, energy window blocks
 
-**v0.8.0** — Phase 7: Polish (reading plan AI, book recommendations, print stylesheet)
-
-**v1.0.0** — Phase 8: Quarterly Review (narrative synthesis, export)
+**v1.0.0** — Phase 7: Full feature set — Reading plan AI, book recommendations, coaching question, quarterly review narrative synthesis + export, full documentation suite
 
 ---
 

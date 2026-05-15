@@ -203,6 +203,16 @@ export type EnergyWindow = {
   created_at: string
 }
 
+export type ReviewPeriod = {
+  id: number
+  label: string
+  start_date: string
+  end_date: string
+  generated_narrative: string | null
+  generated_at: string | null
+  created_at: string
+}
+
 // --- API client ---
 
 export const api = {
@@ -468,6 +478,33 @@ export const api = {
     },
     delete(id: number): Promise<{ ok: boolean }> {
       return request(`/api/delegation/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  reviewPeriods: {
+    list(): Promise<ReviewPeriod[]> {
+      return request('/api/review-periods')
+    },
+    create(data: { label: string; start_date: string; end_date: string }): Promise<ReviewPeriod> {
+      return request('/api/review-periods', { method: 'POST', body: JSON.stringify(data) })
+    },
+    generate(id: number): Promise<ReviewPeriod> {
+      return request(`/api/review-periods/${id}/generate`, { method: 'POST', body: '{}' })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/review-periods/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  claudeExtended: {
+    readingPlan(): Promise<{ plan: { id: number; title: string; reason: string }[] }> {
+      return request('/api/claude/reading-plan', { method: 'POST', body: '{}' })
+    },
+    recommendBooks(): Promise<{ recommendations: { title: string; author: string; reason: string }[] }> {
+      return request('/api/claude/recommend-books', { method: 'POST', body: '{}' })
+    },
+    coachingQuestion(): Promise<{ question: string }> {
+      return request('/api/claude/coaching-question', { method: 'POST', body: '{}' })
     },
   },
 
