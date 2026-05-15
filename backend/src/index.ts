@@ -14,6 +14,9 @@ import { settingsRouter } from './routers/settings.router.js'
 import { claudeRouter } from './routers/claude.router.js'
 import { checkinRouter } from './routers/checkin.router.js'
 import { distractionsRouter } from './routers/distractions.router.js'
+import { teamRouter, teamPublicRouter } from './routers/team.router.js'
+import { delegationRouter } from './routers/delegation.router.js'
+import { energyRouter } from './routers/energy.router.js'
 
 const app = new Hono()
 
@@ -40,6 +43,10 @@ app.route('/settings', settingsRouter)
 app.route('/claude', claudeRouter)
 app.route('/checkin', checkinRouter)
 app.route('/distractions', distractionsRouter)
+app.route('/team', teamRouter)
+app.route('/shared', teamPublicRouter)
+app.route('/delegation', delegationRouter)
+app.route('/energy-windows', energyRouter)
 
 Bun.serve({
   port: config.port,

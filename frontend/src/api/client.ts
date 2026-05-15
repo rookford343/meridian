@@ -168,6 +168,41 @@ export type DistractionReport = {
   by_type: { type: string; total_minutes: number; count: number }[]
 }
 
+export type ShareToken = {
+  id: number
+  label: string
+  created_at: string
+  expires_at: string | null
+  last_accessed_at: string | null
+  is_active: number
+}
+
+export type DelegationItem = {
+  id: number
+  title: string
+  delegated_to: string
+  context: string | null
+  expected_by: string | null
+  status: 'active' | 'checking_in' | 'complete' | 'returned'
+  check_in_frequency: string | null
+  last_checked_in: string | null
+  outcome_notes: string | null
+  linked_goal_id: number | null
+  created_at: string
+  updated_at: string
+}
+
+export type EnergyWindow = {
+  id: number
+  label: string
+  energy_type: 'deep_work' | 'admin' | 'meetings' | 'creative' | 'recovery'
+  days: string[]
+  start_time: string
+  end_time: string
+  is_active: number
+  created_at: string
+}
+
 // --- API client ---
 
 export const api = {
@@ -396,6 +431,58 @@ export const api = {
     },
     delete(id: number): Promise<{ ok: boolean }> {
       return request(`/api/non-negotiables/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  team: {
+    listTokens(): Promise<ShareToken[]> {
+      return request('/api/team/tokens')
+    },
+    createToken(data: { label: string; expires_at?: string | null }): Promise<ShareToken & { token: string }> {
+      return request('/api/team/tokens', { method: 'POST', body: JSON.stringify(data) })
+    },
+    deleteToken(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/team/tokens/${id}`, { method: 'DELETE' })
+    },
+    getSharedView(token: string): Promise<{
+      profile: object | null
+      north_star: object | null
+      priorities: object[]
+      goals: object[]
+      books: object[]
+      non_negotiables: object[]
+    }> {
+      return request(`/api/shared/${token}`)
+    },
+  },
+
+  delegation: {
+    list(all?: boolean): Promise<DelegationItem[]> {
+      return request(all ? '/api/delegation?all=1' : '/api/delegation')
+    },
+    create(data: Omit<DelegationItem, 'id' | 'created_at' | 'updated_at'>): Promise<DelegationItem> {
+      return request('/api/delegation', { method: 'POST', body: JSON.stringify(data) })
+    },
+    update(id: number, data: Partial<Omit<DelegationItem, 'id' | 'created_at' | 'updated_at'>>): Promise<DelegationItem> {
+      return request(`/api/delegation/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/delegation/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  energyWindows: {
+    list(): Promise<EnergyWindow[]> {
+      return request('/api/energy-windows')
+    },
+    create(data: Omit<EnergyWindow, 'id' | 'is_active' | 'created_at'>): Promise<EnergyWindow> {
+      return request('/api/energy-windows', { method: 'POST', body: JSON.stringify(data) })
+    },
+    update(id: number, data: Partial<Omit<EnergyWindow, 'id' | 'created_at'>>): Promise<EnergyWindow> {
+      return request(`/api/energy-windows/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/energy-windows/${id}`, { method: 'DELETE' })
     },
   },
 }

@@ -12,15 +12,11 @@ import Goals from './pages/Goals.js'
 import Books from './pages/Books.js'
 import Insights from './pages/Insights.js'
 import Distractions from './pages/Distractions.js'
+import Team from './pages/Team.js'
+import Delegation from './pages/Delegation.js'
+import Energy from './pages/Energy.js'
+import Shared from './pages/Shared.js'
 
-function ComingSoon({ name }: { name: string }) {
-  return (
-    <div className="card max-w-md">
-      <h2 className="text-xl font-semibold mb-2">{name}</h2>
-      <p className="text-gray-500 dark:text-gray-400">Coming in a future phase.</p>
-    </div>
-  )
-}
 
 function PrivateRoute() {
   const { isLoggedIn } = useAuth()
@@ -34,6 +30,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/setup" element={<Setup />} />
+        <Route path="/shared/:token" element={<Shared />} />
 
         <Route element={<PrivateRoute />}>
           <Route element={<Layout />}>
@@ -46,9 +43,9 @@ export default function App() {
             <Route path="books" element={<Books />} />
             <Route path="insights" element={<Insights />} />
             <Route path="distractions" element={<Distractions />} />
-            <Route path="delegation" element={<ComingSoon name="Delegation" />} />
-            <Route path="energy" element={<ComingSoon name="Energy Windows" />} />
-            <Route path="team" element={<ComingSoon name="Team Sharing" />} />
+            <Route path="delegation" element={<Delegation />} />
+            <Route path="energy" element={<Energy />} />
+            <Route path="team" element={<Team />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Route>
