@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts",
-    "migrate": "bun run src/db.ts",
+    "dev": "bun --env-file=../.env run --watch src/index.ts",
+    "start": "bun --env-file=../.env run src/index.ts",
+    "migrate": "bun --env-file=../.env run src/db.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

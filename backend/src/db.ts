@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite'
 import { join } from 'path'
 
-const dbPath = join(import.meta.dir, '..', '..', '..', 'data', 'meridian.db')
+const dbPath = join(import.meta.dir, '..', '..', 'data', 'meridian.db')
 export const db = new Database(dbPath, { create: true })
 
 db.run('PRAGMA foreign_keys = ON')
