@@ -60,6 +60,40 @@ export type NorthStar = {
   updated_at: string
 }
 
+export type Book = {
+  id: number
+  title: string
+  author: string
+  status: 'want' | 'reading' | 'done'
+  started_at: string | null
+  finished_at: string | null
+  rating: number | null
+  my_notes: string | null
+  linked_goal_ids: number[]
+  ai_recommended: number
+  recommendation_reason: string | null
+  sort_order: number
+  created_at: string
+}
+
+export type Insight = {
+  id: number
+  book_slug: string
+  book_title: string
+  concept_name: string
+  body: string
+  prompt_question: string
+  tags: string[]
+  created_at: string
+}
+
+export type TodayInsight = Insight & {
+  daily_id: number
+  surfaced_on: string
+  dismissed: boolean
+  user_response: string | null
+}
+
 export type Priority = {
   id: number | string
   title: string
@@ -161,6 +195,37 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(data),
       })
+    },
+  },
+
+  books: {
+    list(): Promise<Book[]> {
+      return request('/api/books')
+    },
+    create(data: Omit<Book, 'id' | 'ai_recommended' | 'recommendation_reason' | 'created_at'>): Promise<Book> {
+      return request('/api/books', { method: 'POST', body: JSON.stringify(data) })
+    },
+    update(id: number, data: Partial<Omit<Book, 'id' | 'ai_recommended' | 'recommendation_reason' | 'created_at'>>): Promise<Book> {
+      return request(`/api/books/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/books/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  insights: {
+    list(book?: string): Promise<Insight[]> {
+      const qs = book ? `?book=${book}` : ''
+      return request(`/api/insights${qs}`)
+    },
+    today(): Promise<TodayInsight> {
+      return request('/api/insights/today')
+    },
+    dismiss(): Promise<{ ok: boolean }> {
+      return request('/api/insights/today/dismiss', { method: 'PUT', body: '{}' })
+    },
+    respond(response: string): Promise<{ ok: boolean }> {
+      return request('/api/insights/today/respond', { method: 'PUT', body: JSON.stringify({ response }) })
     },
   },
 

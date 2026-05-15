@@ -9,6 +9,8 @@ import NonNegotiables from './pages/NonNegotiables.js'
 import Settings from './pages/Settings.js'
 import Priorities from './pages/Priorities.js'
 import Goals from './pages/Goals.js'
+import Books from './pages/Books.js'
+import Insights from './pages/Insights.js'
 
 function ComingSoon({ name }: { name: string }) {
   return (
@@ -40,8 +42,8 @@ export default function App() {
             <Route path="goals" element={<Goals />} />
             <Route path="priorities" element={<Priorities />} />
             <Route path="non-negotiables" element={<NonNegotiables />} />
-            <Route path="books" element={<ComingSoon name="Books" />} />
-            <Route path="insights" element={<ComingSoon name="Insights" />} />
+            <Route path="books" element={<Books />} />
+            <Route path="insights" element={<Insights />} />
             <Route path="distractions" element={<ComingSoon name="Distractions" />} />
             <Route path="delegation" element={<ComingSoon name="Delegation" />} />
             <Route path="energy" element={<ComingSoon name="Energy Windows" />} />
