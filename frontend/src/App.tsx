@@ -11,6 +11,7 @@ import Priorities from './pages/Priorities.js'
 import Goals from './pages/Goals.js'
 import Books from './pages/Books.js'
 import Insights from './pages/Insights.js'
+import Distractions from './pages/Distractions.js'
 
 function ComingSoon({ name }: { name: string }) {
   return (
@@ -44,7 +45,7 @@ export default function App() {
             <Route path="non-negotiables" element={<NonNegotiables />} />
             <Route path="books" element={<Books />} />
             <Route path="insights" element={<Insights />} />
-            <Route path="distractions" element={<ComingSoon name="Distractions" />} />
+            <Route path="distractions" element={<Distractions />} />
             <Route path="delegation" element={<ComingSoon name="Delegation" />} />
             <Route path="energy" element={<ComingSoon name="Energy Windows" />} />
             <Route path="team" element={<ComingSoon name="Team Sharing" />} />

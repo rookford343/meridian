@@ -137,6 +137,37 @@ export type NonNegotiable = {
   created_at: string
 }
 
+export type DailyCheckin = {
+  id: number
+  date: string
+  q1_intention: string | null
+  q2_blocker: string | null
+  q3_anchors: string | null
+  ai_brief: string | null
+  completed_at: string | null
+  created_at: string
+}
+
+export type DistractionEntry = {
+  id: number
+  date: string
+  time_logged: string
+  type: 'fire_drill' | 'escalation' | 'meeting_request' | 'context_switch' | 'admin' | 'other'
+  description: string
+  estimated_minutes: number
+  was_necessary: number | null
+  priority_displaced: number | null
+  created_at: string
+}
+
+export type DistractionReport = {
+  week_start: string
+  week_end: string
+  total_minutes: number
+  total_count: number
+  by_type: { type: string; total_minutes: number; count: number }[]
+}
+
 // --- API client ---
 
 export const api = {
@@ -306,6 +337,44 @@ export const api = {
     },
     delete(id: number | string): Promise<{ ok: boolean }> {
       return request(`/api/goals/${id}`, { method: 'DELETE' })
+    },
+  },
+
+  checkin: {
+    today(): Promise<DailyCheckin> {
+      return request('/api/checkin/today')
+    },
+    update(data: {
+      q1_intention?: string
+      q2_blocker?: string | null
+      q3_anchors?: string | null
+      ai_brief?: string | null
+      completed?: boolean
+    }): Promise<DailyCheckin> {
+      return request('/api/checkin/today', { method: 'PUT', body: JSON.stringify(data) })
+    },
+  },
+
+  distractions: {
+    list(since?: string): Promise<DistractionEntry[]> {
+      const qs = since ? `?since=${since}` : ''
+      return request(`/api/distractions${qs}`)
+    },
+    report(): Promise<DistractionReport> {
+      return request('/api/distractions/report')
+    },
+    create(data: {
+      type: DistractionEntry['type']
+      description: string
+      estimated_minutes: number
+      was_necessary?: boolean | null
+      priority_displaced?: number | null
+      date?: string
+    }): Promise<DistractionEntry> {
+      return request('/api/distractions', { method: 'POST', body: JSON.stringify(data) })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/distractions/${id}`, { method: 'DELETE' })
     },
   },
 
