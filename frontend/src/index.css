@@ -67,6 +67,21 @@
   .budget-row-unset { border-left: 3px solid transparent; }
 }
 
+@media print {
+  /* Strip everything except the poster */
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  aside, nav { display: none !important; }
+  main { padding: 0 !important; }
+  .print-poster {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+}
+
 @layer utilities {
   @keyframes fadeSlideUp {
     from { opacity: 0; transform: translateY(8px); }

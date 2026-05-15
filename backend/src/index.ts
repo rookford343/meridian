@@ -3,6 +3,9 @@ import { cors } from 'hono/cors'
 import { config } from './config.js'
 import './db.js'
 import { authRouter } from './routers/auth.router.js'
+import { profileRouter } from './routers/profile.router.js'
+import { northStarRouter } from './routers/north-star.router.js'
+import { nonNegotiablesRouter } from './routers/non-negotiables.router.js'
 
 const app = new Hono()
 
@@ -18,6 +21,9 @@ app.use(
 app.get('/health', (c) => c.json({ status: 'ok', version: '0.1.0' }))
 
 app.route('/auth', authRouter)
+app.route('/profile', profileRouter)
+app.route('/north-star', northStarRouter)
+app.route('/non-negotiables', nonNegotiablesRouter)
 
 Bun.serve({
   port: config.port,

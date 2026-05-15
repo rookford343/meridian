@@ -5,6 +5,8 @@ import Login from './pages/Login.js'
 import Setup from './pages/Setup.js'
 import DailyCheckin from './pages/DailyCheckin.js'
 import NorthStar from './pages/NorthStar.js'
+import NonNegotiables from './pages/NonNegotiables.js'
+import Settings from './pages/Settings.js'
 
 function ComingSoon({ name }: { name: string }) {
   return (
@@ -35,14 +37,14 @@ export default function App() {
             <Route path="north-star" element={<NorthStar />} />
             <Route path="goals" element={<ComingSoon name="Goals" />} />
             <Route path="priorities" element={<ComingSoon name="Priorities" />} />
-            <Route path="non-negotiables" element={<ComingSoon name="Non-Negotiables" />} />
+            <Route path="non-negotiables" element={<NonNegotiables />} />
             <Route path="books" element={<ComingSoon name="Books" />} />
             <Route path="insights" element={<ComingSoon name="Insights" />} />
             <Route path="distractions" element={<ComingSoon name="Distractions" />} />
             <Route path="delegation" element={<ComingSoon name="Delegation" />} />
             <Route path="energy" element={<ComingSoon name="Energy Windows" />} />
             <Route path="team" element={<ComingSoon name="Team Sharing" />} />
-            <Route path="settings" element={<ComingSoon name="Settings" />} />
+            <Route path="settings" element={<Settings />} />
           </Route>
         </Route>
       </Routes>

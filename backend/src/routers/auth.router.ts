@@ -47,7 +47,8 @@ router.get('/me', authMiddleware, (c) => {
 })
 
 router.post('/logout', authMiddleware, (c) => {
-  const token = c.get('token') as string
+  const authHeader = c.req.header('Authorization') ?? ''
+  const token = authHeader.slice('Bearer '.length)
   clearSession(token)
   return c.json({ ok: true })
 })

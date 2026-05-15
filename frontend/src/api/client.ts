@@ -36,6 +36,45 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>
 }
 
+// --- Shared types ---
+
+export type Profile = {
+  id: number
+  display_name: string
+  title: string
+  organization: string
+  role_summary: string
+  boss_name: string | null
+  boss_title: string | null
+  team_size: number | null
+  created_at: string
+  updated_at: string
+}
+
+export type NorthStar = {
+  id: number
+  mission_sentence: string
+  top_priorities: string[]
+  non_negotiables_summary: string
+  theme_word: string | null
+  updated_at: string
+}
+
+export type NonNegotiable = {
+  id: number
+  title: string
+  category: 'family' | 'health' | 'learning' | 'faith' | 'recovery' | 'other'
+  time_block: string | null
+  recurrence: 'daily' | 'weekdays' | 'weekends' | 'weekly' | 'custom'
+  custom_days: string[]
+  min_duration_minutes: number | null
+  notes: string | null
+  is_active: number
+  created_at: string
+}
+
+// --- API client ---
+
 export const api = {
   health(): Promise<{ status: string; version: string }> {
     return request('/api/health')
@@ -72,16 +111,47 @@ export const api = {
   },
 
   profile: {
-    update(data: {
-      display_name?: string
-      title?: string
-      organization?: string
-      role_summary?: string
-    }): Promise<unknown> {
+    get(): Promise<Profile> {
+      return request('/api/profile')
+    },
+    update(data: Partial<Omit<Profile, 'id' | 'created_at' | 'updated_at'>>): Promise<Profile> {
       return request('/api/profile', {
         method: 'PUT',
         body: JSON.stringify(data),
       })
+    },
+  },
+
+  northStar: {
+    get(): Promise<NorthStar> {
+      return request('/api/north-star')
+    },
+    update(data: Partial<Omit<NorthStar, 'id' | 'updated_at'>>): Promise<NorthStar> {
+      return request('/api/north-star', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      })
+    },
+  },
+
+  nonNegotiables: {
+    list(): Promise<NonNegotiable[]> {
+      return request('/api/non-negotiables')
+    },
+    create(data: Omit<NonNegotiable, 'id' | 'is_active' | 'created_at'>): Promise<NonNegotiable> {
+      return request('/api/non-negotiables', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+    },
+    update(id: number, data: Partial<Omit<NonNegotiable, 'id' | 'is_active' | 'created_at'>>): Promise<NonNegotiable> {
+      return request(`/api/non-negotiables/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      })
+    },
+    delete(id: number): Promise<{ ok: boolean }> {
+      return request(`/api/non-negotiables/${id}`, { method: 'DELETE' })
     },
   },
 }
